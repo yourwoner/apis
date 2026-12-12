@@ -20,10 +20,12 @@ dialog{width:94%;max-height:85vh;margin:auto;background:var(--card);color:var(--
 </style></head><body>
 <header><h1><i data-lucide="sparkles" style="color:#fde047"></i> Content Studio</h1><div class="chips" id="chips"></div></header><main id="view"></main><nav></nav><div id="toast" class="card"></div><dialog id="dlg"></dialog>
 <script>
-const tg=window.Telegram.WebApp;tg.ready();tg.expand();
+const tg=window.Telegram?.WebApp;
+if(!tg||!tg.initData){document.body.innerHTML='<main style="padding:40px 20px;text-align:center"><h2>Open from Telegram</h2><p style="margin-top:10px;opacity:.7">Send /start to the bot and tap the button. If you are already in Telegram, check your internet connection and try again.</p></main>';throw new Error('Not inside Telegram')}
+tg.ready();tg.expand();
 const $=s=>document.querySelector(s),view=$('#view');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let tab='drafts',posts=[],channels=[],cur=null,adding=false,timer;
+let tab='drafts',posts=[],channels=[],cur=null,adding=false,timer,me;
 function toast(m,bad){const t=$('#toast');t.innerHTML=(bad?ic('triangle-alert','#ef4444'):ic('circle-check','#22c55e'))+' '+esc(m);window.lucide?.createIcons();t.style.display='block';clearTimeout(timer);timer=setTimeout(()=>t.style.display='none',3500);tg.HapticFeedback?.notificationOccurred(bad?'error':'success')}
 async function api(path,method='GET',body){const r=await fetch('/api/admin'+path,{method,headers:{'content-type':'application/json','x-telegram-init-data':tg.initData},body:body&&JSON.stringify(body)});const j=await r.json().catch(()=>({error:'Server error '+r.status}));if(!r.ok)throw new Error(j.error);return j}
 const ic=(n,c)=>`<i data-lucide="${n}"${c?` style="color:${c}"`:''}></i>`;
@@ -36,19 +38,23 @@ ${q?`<p style="white-space:pre-wrap;margin-top:10px">${esc(p.content)}</p><div c
 <div class="row">${btn(ic('send')+(p.status==='failed'?' Retry':' Post now'),'post',p.id)}${btn(ic('pencil','#f59e0b')+' Edit / time','edit',p.id,'g')}${btn(ic('x','#ef4444')+' Cancel','reject',p.id,'g')}</div>`
 :`<textarea id="t${p.id}" rows="7" style="margin-top:10px">${esc(p.content)}</textarea><div class="row">${styles.map(([k,l])=>btn(l,'regenerate',p.id,'g s',`data-style="${k}"`)).join('')}</div>
 <div class="row">${btn(ic('check','#22c55e')+' Approve & schedule','approve',p.id,'g')}${btn(ic('send')+' Post now','post',p.id)}${btn(ic('pencil','#f59e0b')+' Edit','edit',p.id,'g')}${btn(ic('x','#ef4444')+' Reject','reject',p.id,'g')}</div>`}</div>`}
-const fields=[['name','Channel name'],['channel_id','@username or -100… ID'],['keywords','Niche keywords'],['persona','Tone and persona',1],['rss_urls','RSS feed URLs',1],['slots','Daily times (09:00,18:00)'],['tz_offset','UTC offset'],['logo_url','Logo image URL (https)'],['signature','Signature, e.g. @mychannel',1],['button_text','Button text, e.g. Read more'],['button_url','Button link (empty = story source)'],['min_score','Auto-approve minimum score'],['button_style','Button color (primary = blue, success = green, danger = red)'],['button_emoji_id','Button premium emoji ID (Fragment username needed in channels)'],['post_emoji_id','Post premium emoji ID (Fragment username needed in channels)'],['approve_emoji_id','Approve button premium emoji ID'],['reject_emoji_id','Reject button premium emoji ID']];
+const fields=[['brief','What should the AI post? Topics, style, language, rules',1],['name','Channel name'],['channel_id','Channel (cannot be changed)'],['keywords','Niche keywords'],['persona','Tone and persona',1],['rss_urls','RSS feed URLs',1],['slots','Daily times (09:00,18:00)'],['tz_offset','UTC offset'],['logo_url','Logo image URL (https)'],['signature','Signature, e.g. @mychannel',1],['button_text','Button text, e.g. Read more'],['button_url','Button link (empty = story source)'],['min_score','Auto-approve minimum score'],['button_style','Button color (primary = blue, success = green, danger = red)'],['button_emoji_id','Button premium emoji ID (Fragment username needed in channels)'],['post_emoji_id','Post premium emoji ID (Fragment username needed in channels)'],['approve_emoji_id','Approve button premium emoji ID'],['reject_emoji_id','Reject button premium emoji ID']];
 const checks=[['x','X'],['instagram','Instagram'],['linkedin','LinkedIn'],['auto_approve','Auto-approve']];
-async function settings(){const keys=await api('/keys');const c=adding?{slots:'09:00,13:00,18:00',tz_offset:'3',min_score:'80',button_style:'primary'}:channels.find(x=>x.id===cur);
-return `<div class="card" id="set"><b>${adding?'New channel':'Channel settings'}</b>${fields.map(([k,l,a])=>`<label class="mut">${l}${a?`<textarea name="${k}">${esc(c[k])}</textarea>`:`<input name="${k}" value="${esc(c[k])}">`}</label>`).join('')}
+async function settings(){const keys=me.admin?await api('/keys'):[];const c=adding?{slots:'09:00,13:00,18:00',tz_offset:'3',min_score:'80',button_style:'primary'}:channels.find(x=>x.id===cur);
+return `<div class="card" id="set"><b>${adding?'New channel':'Channel settings'}</b>${fields.map(([k,l,a])=>`<label class="mut">${l}${a?`<textarea name="${k}">${esc(c[k])}</textarea>`:`<input name="${k}" value="${esc(c[k])}"${k==='channel_id'?' readonly':''}>`}</label>`).join('')}
 <div class="row">${checks.map(([k,l])=>`<label><input type="checkbox" name="${k}" ${c[k]==='true'?'checked':''}>${l}</label>`).join('')}</div>
 <p class="mut">To get an emoji ID, send a premium emoji to your bot in private chat.</p><p class="mut">Auto-approve publishes without review. AI can get facts wrong. The X, Instagram and LinkedIn switches only work with search grounding.</p>
-<div class="row">${btn('Save','save')}${btn('Set webhook','webhook','','g')}${adding?'':btn('Delete channel','delch','','g')}</div></div>
-<div class="card"><b>Gemini keys</b>${keys.map(k=>`<div style="margin:10px 0">${esc(k.label)} ${esc(k.tail)} <span class="mut">${ic(k.active?'circle-check':'circle-off',k.active?'#22c55e':'#9ca3af')} ${k.active?'active':'off'} ${esc(k.last_error)}</span><div class="row">${btn('Test','test',k.id,'g s')}${btn(k.active?'Deactivate':'Activate','toggle',k.id,'g s')}${btn('Delete','delkey',k.id,'g s')}</div></div>`).join('')}<input id="kl" placeholder="Label"><input id="kv" type="password" placeholder="API key">${btn('Test and add','addkey')}</div>`}
+<div class="row">${btn('Save','save')}${me.admin?btn('Set webhook','webhook','','g'):''}${adding?'':btn('Delete channel','delch','','g')}</div></div>
+${me.admin?`<div class="card"><b>Gemini keys</b>${keys.map(k=>`<div style="margin:10px 0">${esc(k.label)} ${esc(k.tail)} <span class="mut">${ic(k.active?'circle-check':'circle-off',k.active?'#22c55e':'#9ca3af')} ${k.active?'active':'off'} ${esc(k.last_error)}</span><div class="row">${btn('Test','test',k.id,'g s')}${btn(k.active?'Deactivate':'Activate','toggle',k.id,'g s')}${btn('Delete','delkey',k.id,'g s')}</div></div>`).join('')}<input id="kl" placeholder="Label"><input id="kv" type="password" placeholder="API key">${btn('Test and add','addkey')}</div>`:''}`}
+function connectView(){return `<div class="card"><b>${ic('plug')} Connect your channel</b>
+<ol class="mut" style="margin:10px 0 10px 18px"><li>Open your channel, then Administrators, then Add administrator.</li><li>Search for <b>@${esc(me.bot)}</b> and add it.</li><li>Turn on: Post messages, Edit messages, Delete messages. Save.</li><li>Enter your channel username below and tap Verify.</li></ol>
+<input id="cn" placeholder="@yourchannel or -100…"><div class="row">${btn(ic('check')+' Verify &amp; add','connect')}</div></div>`}
 function chips(){$('#chips').innerHTML=channels.map(c=>`<button class="chip ${c.id===cur&&!adding?'on':''}" data-ch="${c.id}">${esc(c.name||c.channel_id||'Channel '+c.id)}</button>`).join('')+'<button class="chip" data-ch="new">+ Add</button>'}
 function nav(){$('nav').innerHTML=[['drafts','sparkles','Drafts'],['queue','calendar-clock','Schedule'],['settings','sliders-horizontal','Settings'],['stats','chart-column','Analytics']].map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}"><i data-lucide="${i}"></i>${l}</button>`).join('');window.lucide?.createIcons()}
 async function load(){const t=tab,c=cur;view.innerHTML='<div class="card sk"></div>'.repeat(2);let html;try{
-channels=await api('/channels');if(!channels.some(x=>x.id===cur))cur=channels[0].id;chips();const id=cur;
-if(t==='drafts'||t==='queue'){posts=await api(`/posts?status=${t}&channel=${id}`);html=(t==='drafts'?`<div class="row" style="margin:0 0 12px">${btn(ic('search')+' Find new stories','discover')}</div>`:'')+(posts.map(card).join('')||`<div class="card mut">${t==='drafts'?'No drafts yet. Tap “Find new stories”.':'Nothing scheduled.'}</div>`)}
+channels=await api('/channels');me||=await api('/me');if(!channels.some(x=>x.id===cur))cur=channels[0]?.id;chips();const id=cur;
+if(!channels.length||adding)html=connectView();
+else if(t==='drafts'||t==='queue'){posts=await api(`/posts?status=${t}&channel=${id}`);html=(t==='drafts'?`<div class="row" style="margin:0 0 12px">${btn(ic('search')+' Find new stories','discover')}</div>`:'')+(posts.map(card).join('')||`<div class="card mut">${t==='drafts'?'No drafts yet. Tap “Find new stories”.':'Nothing scheduled.'}</div>`)}
 else if(t==='settings')html=await settings();
 else{const d=await api('/stats');html='<div class="two">'+Object.entries(d.counts).map(([k,v])=>`<div class="card">${ic(...({discovered:['search','#6366f1'],approved:['check','#22c55e'],rejected:['x','#ef4444'],posted:['send','#06b6d4']})[k])}<div class="num">${v}</div><div class="mut">${k}</div></div>`).join('')+'</div>'+d.logs.map(l=>`<div class="card mut">${l.level==='error'?ic('triangle-alert','#ef4444'):ic('circle-check','#22c55e')} ${esc(l.message)}<br>${new Date(l.created_at).toLocaleString()}</div>`).join('')}
 }catch(e){html=`<div class="card">${esc(e.message)}</div>`}if(t===tab&&(c===cur||c===null)){view.innerHTML=html;window.lucide?.createIcons()}}
@@ -66,10 +72,11 @@ if(a==='savepost'){const w=$('#es')?.value;await api('/posts/'+id,'PATCH',{conte
 if(a==='discover'){const r=await api('/discover','POST',{channel:cur});toast(r.skipped||r.added+' new posts')}
 if(a==='save'){const data=Object.fromEntries([...document.querySelectorAll('#set [name]')].map(i=>[i.name,i.type==='checkbox'?i.checked:i.value]));cur=(await api('/channels','POST',{...data,id:adding?null:cur})).id;adding=false}
 if(a==='delch')await api('/channels/'+cur,'DELETE');
+if(a==='connect'){cur=(await api('/channels/connect','POST',{channel:$('#cn').value})).id;adding=false;tab='drafts';nav();toast('Channel connected successfully')}
 if(a==='webhook')await api('/webhook','POST');
 if(a==='addkey')await api('/keys','POST',{label:$('#kl').value,api_key:$('#kv').value.trim()});
 if(a==='test'||a==='toggle')await api(`/keys/${id}/${a}`,'POST');
 if(a==='delkey')await api('/keys/'+id,'DELETE');
-if(a!=='discover')toast('Done');await load()}catch(err){toast(err.message,1)}el.disabled=false};
+if(a!=='discover'&&a!=='connect')toast('Done');await load()}catch(err){toast(err.message,1)}el.disabled=false};
 nav();load();
 </script></body></html>
