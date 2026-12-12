@@ -54,7 +54,7 @@ function nav(){$('nav').innerHTML=[['drafts','sparkles','Drafts'],['queue','cale
 async function load(){const t=tab,c=cur;view.innerHTML='<div class="card sk"></div>'.repeat(2);let html;try{
 channels=await api('/channels');me||=await api('/me');if(!channels.some(x=>x.id===cur))cur=channels[0]?.id;chips();const id=cur;
 if(!channels.length||adding)html=connectView();
-else if(t==='drafts'||t==='queue'){posts=await api(`/posts?status=${t}&channel=${id}`);html=(t==='drafts'?`<div class="row" style="margin:0 0 12px">${btn(ic('search')+' Find new stories','discover')}</div>`:'')+(posts.map(card).join('')||`<div class="card mut">${t==='drafts'?'No drafts yet. Tap “Find new stories”.':'Nothing scheduled.'}</div>`)}
+else if(t==='drafts'||t==='queue'){posts=await api(`/posts?status=${t}&channel=${id}`);html=(t==='drafts'?`<div class="card"><b>${ic('sparkles','#7c3aed')} Ask the AI</b><textarea id="gp" rows="3" placeholder="e.g. Write a post about today's Ethiopian bank news"></textarea>${btn(ic('wand-sparkles')+' Generate post','generate')}</div><div class="row" style="margin:0 0 12px">${btn(ic('search')+' Find new stories','discover')}</div>`:'')+(posts.map(card).join('')||`<div class="card mut">${t==='drafts'?'No drafts yet. Tap “Find new stories”.':'Nothing scheduled.'}</div>`)}
 else if(t==='settings')html=await settings();
 else{const d=await api('/stats');html='<div class="two">'+Object.entries(d.counts).map(([k,v])=>`<div class="card">${ic(...({discovered:['search','#6366f1'],approved:['check','#22c55e'],rejected:['x','#ef4444'],posted:['send','#06b6d4']})[k])}<div class="num">${v}</div><div class="mut">${k}</div></div>`).join('')+'</div>'+d.logs.map(l=>`<div class="card mut">${l.level==='error'?ic('triangle-alert','#ef4444'):ic('circle-check','#22c55e')} ${esc(l.message)}<br>${new Date(l.created_at).toLocaleString()}</div>`).join('')}
 }catch(e){html=`<div class="card">${esc(e.message)}</div>`}if(t===tab&&(c===cur||c===null)){view.innerHTML=html;window.lucide?.createIcons()}}
@@ -69,6 +69,7 @@ const t=$('#t'+id);
 if(t&&['approve','post','regenerate'].includes(a))await api('/posts/'+id,'PATCH',{content:t.value,media_url:p.media_url});
 if(['approve','reject','post','regenerate'].includes(a))await api(`/posts/${id}/${a}`,'POST',{style});
 if(a==='savepost'){const w=$('#es')?.value;await api('/posts/'+id,'PATCH',{content:$('#ec').value,media_url:$('#em').value,scheduled_at:w?new Date(w).toISOString():null});$('#dlg').close()}
+if(a==='generate'){const r=await api('/posts/generate','POST',{channel:cur,prompt:$('#gp').value});toast(r.added+' draft ready')}
 if(a==='discover'){const r=await api('/discover','POST',{channel:cur});toast(r.skipped||r.added+' new posts')}
 if(a==='save'){const data=Object.fromEntries([...document.querySelectorAll('#set [name]')].map(i=>[i.name,i.type==='checkbox'?i.checked:i.value]));cur=(await api('/channels','POST',{...data,id:adding?null:cur})).id;adding=false}
 if(a==='delch')await api('/channels/'+cur,'DELETE');
@@ -77,6 +78,6 @@ if(a==='webhook')await api('/webhook','POST');
 if(a==='addkey')await api('/keys','POST',{label:$('#kl').value,api_key:$('#kv').value.trim()});
 if(a==='test'||a==='toggle')await api(`/keys/${id}/${a}`,'POST');
 if(a==='delkey')await api('/keys/'+id,'DELETE');
-if(a!=='discover'&&a!=='connect')toast('Done');await load()}catch(err){toast(err.message,1)}el.disabled=false};
+if(!['discover','connect','generate'].includes(a))toast('Done');await load()}catch(err){toast(err.message,1)}el.disabled=false};
 nav();load();
 </script></body></html>
