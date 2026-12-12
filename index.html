@@ -1,53 +1,71 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Content Agent</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-<style>:root{--bg:var(--tg-theme-bg-color,#fff);--card:var(--tg-theme-secondary-bg-color,#eef1f4);--fg:var(--tg-theme-text-color,#17212b);--mut:var(--tg-theme-hint-color,#708499);--acc:var(--tg-theme-button-color,#2481cc);--on:var(--tg-theme-button-text-color,#fff)}
-@media(prefers-color-scheme:dark){:root{--bg:var(--tg-theme-bg-color,#17212b);--card:var(--tg-theme-secondary-bg-color,#232e3c);--fg:var(--tg-theme-text-color,#f5f5f5)}}
-body{background:var(--bg);color:var(--fg)}.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px}.mut{color:var(--mut);font-size:13px}
-input,textarea{width:100%;background:var(--bg);color:var(--fg);border:1px solid #8884;border-radius:8px;padding:8px;margin:4px 0}input[type=checkbox]{width:auto}
-.b{background:var(--acc);color:var(--on);border-radius:8px;padding:8px 12px;margin:4px 4px 0 0;font-size:14px}.g{background:transparent;color:var(--fg);border:1px solid #8886}
-.sk{height:110px;animation:p 1s infinite alternate}@keyframes p{to{opacity:.4}}dialog{background:var(--card);color:var(--fg);border-radius:14px;width:92%;padding:14px}</style></head>
-<body class="pb-24"><main id="view" class="p-3 max-w-xl mx-auto"></main>
-<nav class="fixed bottom-0 inset-x-0 grid grid-cols-4" style="background:var(--card);padding-bottom:env(safe-area-inset-bottom)"></nav>
-<div id="toast" class="fixed top-3 inset-x-3 card text-center hidden z-50"></div><dialog id="dlg"></dialog>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Content Studio</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#f3f4fb);--card:var(--tg-theme-secondary-bg-color,#fff);--fg:var(--tg-theme-text-color,#14162b);--mut:var(--tg-theme-hint-color,#767a95);--line:#8883;--grad:linear-gradient(135deg,#7c3aed,#4f46e5 55%,#06b6d4)}
+@media(prefers-color-scheme:dark){:root{--bg:var(--tg-theme-bg-color,#0c0e1a);--card:var(--tg-theme-secondary-bg-color,#171a2b);--fg:var(--tg-theme-text-color,#eef0ff)}}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding-bottom:100px}
+header{background:var(--grad);color:#fff;padding:20px 16px 16px;border-radius:0 0 26px 26px}h1{font-size:22px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:12px}.chip{white-space:nowrap;border:0;border-radius:99px;padding:7px 14px;background:#fff3;color:#fff}.chip.on{background:#fff;color:#4f46e5;font-weight:700}
+main{max-width:600px;margin:auto;padding:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:14px;box-shadow:0 8px 24px #1112;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}.mut{color:var(--mut);font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.between{justify-content:space-between;margin:0}
+.pill{background:var(--grad);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px}img.cv{width:100%;aspect-ratio:40/21;object-fit:cover;border-radius:14px;margin-top:10px}
+input,textarea{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:4px 0 8px;font:inherit}input[type=checkbox]{width:auto;margin:0 4px 0 0}
+.b{border:0;border-radius:12px;padding:9px 14px;font:600 14px system-ui;background:var(--grad);color:#fff}.b.g{background:transparent;color:var(--fg);border:1px solid var(--line)}.b:active{transform:scale(.96)}.b:disabled{opacity:.5}
+.lucide{width:1.15em;height:1.15em;vertical-align:-.2em}nav .lucide{width:22px;height:22px}.s{font-size:12px;padding:6px 10px;border-radius:99px}a{color:#6366f1}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px #0004;padding:6px}
+nav button{background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;font-size:11px;padding:6px;border-radius:16px}nav .on{background:var(--grad);color:#fff}
+.sk{height:150px;opacity:.6}.num{font-size:30px;font-weight:800}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#toast{position:fixed;top:12px;left:16px;right:16px;z-index:9;text-align:center;display:none}
+dialog{width:94%;max-height:85vh;margin:auto;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:14px}
+</style></head><body>
+<header><h1><i data-lucide="sparkles" style="color:#fde047"></i> Content Studio</h1><div class="chips" id="chips"></div></header><main id="view"></main><nav></nav><div id="toast" class="card"></div><dialog id="dlg"></dialog>
 <script>
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
 const $=s=>document.querySelector(s),view=$('#view');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const buzz=t=>tg.HapticFeedback?.notificationOccurred(t);
-let tab='drafts',posts=[],timer;
-function toast(m,bad){const t=$('#toast');t.textContent=(bad?'⚠️ ':'✅ ')+m;t.classList.remove('hidden');clearTimeout(timer);timer=setTimeout(()=>t.classList.add('hidden'),3500);buzz(bad?'error':'success')}
+let tab='drafts',posts=[],channels=[],cur=null,adding=false,timer;
+function toast(m,bad){const t=$('#toast');t.innerHTML=(bad?ic('triangle-alert','#ef4444'):ic('circle-check','#22c55e'))+' '+esc(m);window.lucide?.createIcons();t.style.display='block';clearTimeout(timer);timer=setTimeout(()=>t.style.display='none',3500);tg.HapticFeedback?.notificationOccurred(bad?'error':'success')}
 async function api(path,method='GET',body){const r=await fetch('/api/admin'+path,{method,headers:{'content-type':'application/json','x-telegram-init-data':tg.initData},body:body&&JSON.stringify(body)});const j=await r.json().catch(()=>({error:'Server error '+r.status}));if(!r.ok)throw new Error(j.error);return j}
-const btn=(label,act,id='',ghost='')=>`<button class="b ${ghost&&'g'}" data-a="${act}" data-id="${id}">${label}</button>`;
+const ic=(n,c)=>`<i data-lucide="${n}"${c?` style="color:${c}"`:''}></i>`;
+const btn=(label,a,id='',cls='',extra='')=>`<button class="b ${cls}" data-a="${a}" data-id="${id}" ${extra}>${label}</button>`;
 const local=d=>d?new Date(new Date(d)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
-const link=u=>/^https?:\/\//.test(u)?`<a class="underline" href="${esc(u)}" target="_blank" rel="noopener">Source</a>`:'';
-function card(p){const q=tab==='queue';return `<div class="card"><div class="flex justify-between mut"><span><b>${esc(p.platform)}</b> · score ${p.score}</span>${link(p.source_url)}</div>
-${p.media_url?`<img class="rounded-lg my-2 max-h-48 w-full object-cover" src="${esc(p.media_url)}" alt="">`:''}
-${q?`<p class="whitespace-pre-wrap my-2">${esc(p.content)}</p><div class="mut">${new Date(p.scheduled_at).toLocaleString()} ${esc(p.error)}</div>`:`<textarea id="t${p.id}" rows="7">${esc(p.content)}</textarea>`}
-${q?btn('Edit / reschedule','edit',p.id)+(p.status==='failed'?btn('Retry','post',p.id):btn('Post now','post',p.id,1))+btn('Cancel','reject',p.id,1)
-:btn('Approve & schedule','approve',p.id)+btn('Post now','post',p.id)+btn('Edit','edit',p.id,1)+btn('Regenerate with Gemini','regenerate',p.id,1)+btn('Reject','reject',p.id,1)}</div>`}
-const field=(s,k,l,area)=>`<label class="mut">${l}${area?`<textarea name="${k}">${esc(s[k])}</textarea>`:`<input name="${k}" value="${esc(s[k])}">`}</label>`;
-async function load(){const t=tab;view.innerHTML='<div class="card sk"></div>'.repeat(3);let html='';try{
-if(t==='drafts'||t==='queue'){posts=await api('/posts?status='+t);html=(t==='drafts'?btn('Find new stories','discover'):'')+'<div class="h-3"></div>'+(posts.map(card).join('')||`<p class="mut">${t==='drafts'?'No drafts. Tap “Find new stories”.':'Nothing scheduled. Approve a draft first.'}</p>`)}
-else if(t==='settings'){const [s,keys]=await Promise.all([api('/settings'),api('/keys')]);
-html=`<div class="card" id="set">${field(s,'channel_id','Channel (@name or -100…)')}${field(s,'keywords','Niche keywords')}${field(s,'persona','Tone and persona',1)}${field(s,'rss_urls','RSS feed URLs, one per line',1)}${field(s,'slots','Daily time slots (09:00,18:00)')}${field(s,'tz_offset','UTC offset in hours')}
-${['x','instagram','linkedin'].map(k=>`<label class="mr-4"><input type="checkbox" name="${k}" ${s[k]==='true'?'checked':''}> ${k}</label>`).join('')}<div>${btn('Save settings','save')}${btn('Set webhook','webhook','',1)}</div></div>
-<div class="card"><b>Gemini keys</b>${keys.map(k=>`<div class="my-2">${esc(k.label)} ${esc(k.tail)} <span class="mut">${k.active?'active':'off'} ${esc(k.last_error)}</span><div>${btn('Test','test',k.id,1)}${btn(k.active?'Deactivate':'Activate','toggle',k.id,1)}${btn('Delete','delkey',k.id,1)}</div></div>`).join('')}
-<input id="kl" placeholder="Label"><input id="kv" type="password" placeholder="API key">${btn('Test and add','addkey')}</div>`}
-else{const d=await api('/stats');html='<div class="grid grid-cols-2 gap-x-3">'+Object.entries(d.counts).map(([k,v])=>`<div class="card"><div class="text-2xl font-bold">${v}</div><div class="mut">${k}</div></div>`).join('')+'</div>'+d.logs.map(l=>`<div class="card mut">${l.level==='error'?'⚠️':''} ${new Date(l.created_at).toLocaleString()}<br>${esc(l.message)}</div>`).join('')}
-}catch(e){html=`<p class="card">${esc(e.message)}</p>`}if(t===tab)view.innerHTML=html}
-function nav(){$('nav').innerHTML=[['drafts','file-text','Drafts'],['queue','calendar','Schedule'],['settings','settings','Settings'],['stats','bar-chart-3','Analytics']].map(([k,i,l])=>`<button class="p-2 flex flex-col items-center text-xs" style="color:var(--${tab===k?'acc':'mut'})" data-tab="${k}"><i data-lucide="${i}"></i>${l}</button>`).join('');window.lucide?.createIcons()}
-function openEdit(p){const d=$('#dlg'),t=$('#t'+p.id);d.innerHTML=`<textarea id="ec" rows="9">${esc(t?t.value:p.content)}</textarea><input id="em" placeholder="Image URL" value="${esc(p.media_url)}">${p.status==='draft'?'':`<input id="es" type="datetime-local" value="${local(p.scheduled_at)}">`}${btn('Save','savepost',p.id)}${btn('Close','close','',1)}`;d.showModal()}
+const styles=[['fresh',ic('refresh-cw','#6366f1')+' Rewrite'],['shorter',ic('scissors','#f59e0b')+' Shorter'],['pro',ic('briefcase','#0ea5e9')+' Professional'],['hashtags',ic('hash','#ec4899')+' Hashtags']];
+function card(p){const q=tab==='queue';return `<div class="card"><div class="row between"><span><span class="pill">${esc(p.platform)}</span> <span class="mut">${ic('flame','#f97316')} ${p.score}</span></span>${/^https?:/.test(p.source_url)?`<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${ic('external-link')} Source</a>`:''}</div>
+${p.media_url?`<img class="cv" src="${esc(p.media_url)}" alt="" loading="lazy">`:''}
+${q?`<p style="white-space:pre-wrap;margin-top:10px">${esc(p.content)}</p><div class="mut">${ic('clock','#06b6d4')} ${new Date(p.scheduled_at).toLocaleString()} ${esc(p.error)}</div>
+<div class="row">${btn(ic('send')+(p.status==='failed'?' Retry':' Post now'),'post',p.id)}${btn(ic('pencil','#f59e0b')+' Edit / time','edit',p.id,'g')}${btn(ic('x','#ef4444')+' Cancel','reject',p.id,'g')}</div>`
+:`<textarea id="t${p.id}" rows="7" style="margin-top:10px">${esc(p.content)}</textarea><div class="row">${styles.map(([k,l])=>btn(l,'regenerate',p.id,'g s',`data-style="${k}"`)).join('')}</div>
+<div class="row">${btn(ic('check','#22c55e')+' Approve & schedule','approve',p.id,'g')}${btn(ic('send')+' Post now','post',p.id)}${btn(ic('pencil','#f59e0b')+' Edit','edit',p.id,'g')}${btn(ic('x','#ef4444')+' Reject','reject',p.id,'g')}</div>`}</div>`}
+const fields=[['name','Channel name'],['channel_id','@username or -100… ID'],['keywords','Niche keywords'],['persona','Tone and persona',1],['rss_urls','RSS feed URLs',1],['slots','Daily times (09:00,18:00)'],['tz_offset','UTC offset'],['logo_url','Logo image URL (https)'],['signature','Signature, e.g. @mychannel',1],['button_text','Button text, e.g. Read more'],['button_url','Button link (empty = story source)'],['min_score','Auto-approve minimum score'],['button_style','Button color (primary = blue, success = green, danger = red)'],['button_emoji_id','Button premium emoji ID (Fragment username needed in channels)'],['post_emoji_id','Post premium emoji ID (Fragment username needed in channels)'],['approve_emoji_id','Approve button premium emoji ID'],['reject_emoji_id','Reject button premium emoji ID']];
+const checks=[['x','X'],['instagram','Instagram'],['linkedin','LinkedIn'],['auto_approve','Auto-approve']];
+async function settings(){const keys=await api('/keys');const c=adding?{slots:'09:00,13:00,18:00',tz_offset:'3',min_score:'80',button_style:'primary'}:channels.find(x=>x.id===cur);
+return `<div class="card" id="set"><b>${adding?'New channel':'Channel settings'}</b>${fields.map(([k,l,a])=>`<label class="mut">${l}${a?`<textarea name="${k}">${esc(c[k])}</textarea>`:`<input name="${k}" value="${esc(c[k])}">`}</label>`).join('')}
+<div class="row">${checks.map(([k,l])=>`<label><input type="checkbox" name="${k}" ${c[k]==='true'?'checked':''}>${l}</label>`).join('')}</div>
+<p class="mut">To get an emoji ID, send a premium emoji to your bot in private chat.</p><p class="mut">Auto-approve publishes without review. AI can get facts wrong. The X, Instagram and LinkedIn switches only work with search grounding.</p>
+<div class="row">${btn('Save','save')}${btn('Set webhook','webhook','','g')}${adding?'':btn('Delete channel','delch','','g')}</div></div>
+<div class="card"><b>Gemini keys</b>${keys.map(k=>`<div style="margin:10px 0">${esc(k.label)} ${esc(k.tail)} <span class="mut">${ic(k.active?'circle-check':'circle-off',k.active?'#22c55e':'#9ca3af')} ${k.active?'active':'off'} ${esc(k.last_error)}</span><div class="row">${btn('Test','test',k.id,'g s')}${btn(k.active?'Deactivate':'Activate','toggle',k.id,'g s')}${btn('Delete','delkey',k.id,'g s')}</div></div>`).join('')}<input id="kl" placeholder="Label"><input id="kv" type="password" placeholder="API key">${btn('Test and add','addkey')}</div>`}
+function chips(){$('#chips').innerHTML=channels.map(c=>`<button class="chip ${c.id===cur&&!adding?'on':''}" data-ch="${c.id}">${esc(c.name||c.channel_id||'Channel '+c.id)}</button>`).join('')+'<button class="chip" data-ch="new">+ Add</button>'}
+function nav(){$('nav').innerHTML=[['drafts','sparkles','Drafts'],['queue','calendar-clock','Schedule'],['settings','sliders-horizontal','Settings'],['stats','chart-column','Analytics']].map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}"><i data-lucide="${i}"></i>${l}</button>`).join('');window.lucide?.createIcons()}
+async function load(){const t=tab,c=cur;view.innerHTML='<div class="card sk"></div>'.repeat(2);let html;try{
+channels=await api('/channels');if(!channels.some(x=>x.id===cur))cur=channels[0].id;chips();const id=cur;
+if(t==='drafts'||t==='queue'){posts=await api(`/posts?status=${t}&channel=${id}`);html=(t==='drafts'?`<div class="row" style="margin:0 0 12px">${btn(ic('search')+' Find new stories','discover')}</div>`:'')+(posts.map(card).join('')||`<div class="card mut">${t==='drafts'?'No drafts yet. Tap “Find new stories”.':'Nothing scheduled.'}</div>`)}
+else if(t==='settings')html=await settings();
+else{const d=await api('/stats');html='<div class="two">'+Object.entries(d.counts).map(([k,v])=>`<div class="card">${ic(...({discovered:['search','#6366f1'],approved:['check','#22c55e'],rejected:['x','#ef4444'],posted:['send','#06b6d4']})[k])}<div class="num">${v}</div><div class="mut">${k}</div></div>`).join('')+'</div>'+d.logs.map(l=>`<div class="card mut">${l.level==='error'?ic('triangle-alert','#ef4444'):ic('circle-check','#22c55e')} ${esc(l.message)}<br>${new Date(l.created_at).toLocaleString()}</div>`).join('')}
+}catch(e){html=`<div class="card">${esc(e.message)}</div>`}if(t===tab&&(c===cur||c===null)){view.innerHTML=html;window.lucide?.createIcons()}}
+function openEdit(p){const t=$('#t'+p.id);$('#dlg').innerHTML=`<textarea id="ec" rows="9">${esc(t?t.value:p.content)}</textarea><input id="em" placeholder="Image URL (empty = no image)" value="${esc(p.media_url)}">${p.status==='draft'?'':`<input id="es" type="datetime-local" value="${local(p.scheduled_at)}">`}<div class="row">${btn('Save','savepost',p.id)}${btn('Close','close','','g')}</div>`;$('#dlg').showModal()}
 document.onclick=async e=>{const el=e.target.closest('button');if(!el)return;tg.HapticFeedback?.impactOccurred('light');
-if(el.dataset.tab){tab=el.dataset.tab;nav();return load()}
-const {a,id}=el.dataset,p=posts.find(x=>x.id==id);if(a==='close')return $('#dlg').close();if(a==='edit')return openEdit(p);
-if(['post','reject','delkey'].includes(a)&&!await new Promise(ok=>tg.initData?tg.showConfirm('Are you sure?',ok):ok(confirm('Are you sure?'))))return;
+if(el.dataset.tab){tab=el.dataset.tab;adding=false;nav();return load()}
+if(el.dataset.ch){adding=el.dataset.ch==='new';if(adding){tab='settings';nav()}else cur=+el.dataset.ch;chips();return load()}
+const {a,id,style}=el.dataset,p=posts.find(x=>x.id==id);if(a==='close')return $('#dlg').close();if(a==='edit')return openEdit(p);
+if(['post','reject','delkey','delch'].includes(a)&&!await new Promise(ok=>tg.initData?tg.showConfirm('Are you sure?',ok):ok(confirm('Are you sure?'))))return;
 el.disabled=true;try{
 const t=$('#t'+id);
 if(t&&['approve','post','regenerate'].includes(a))await api('/posts/'+id,'PATCH',{content:t.value,media_url:p.media_url});
-if(['approve','reject','post','regenerate'].includes(a))await api(`/posts/${id}/${a}`,'POST',{});
+if(['approve','reject','post','regenerate'].includes(a))await api(`/posts/${id}/${a}`,'POST',{style});
 if(a==='savepost'){const w=$('#es')?.value;await api('/posts/'+id,'PATCH',{content:$('#ec').value,media_url:$('#em').value,scheduled_at:w?new Date(w).toISOString():null});$('#dlg').close()}
-if(a==='discover'){const r=await api('/discover','POST');toast(r.skipped||r.added+' new drafts')}
-if(a==='save')await api('/settings','PUT',Object.fromEntries([...document.querySelectorAll('#set [name]')].map(i=>[i.name,i.type==='checkbox'?i.checked:i.value])));
+if(a==='discover'){const r=await api('/discover','POST',{channel:cur});toast(r.skipped||r.added+' new posts')}
+if(a==='save'){const data=Object.fromEntries([...document.querySelectorAll('#set [name]')].map(i=>[i.name,i.type==='checkbox'?i.checked:i.value]));cur=(await api('/channels','POST',{...data,id:adding?null:cur})).id;adding=false}
+if(a==='delch')await api('/channels/'+cur,'DELETE');
 if(a==='webhook')await api('/webhook','POST');
 if(a==='addkey')await api('/keys','POST',{label:$('#kl').value,api_key:$('#kv').value.trim()});
 if(a==='test'||a==='toggle')await api(`/keys/${id}/${a}`,'POST');
